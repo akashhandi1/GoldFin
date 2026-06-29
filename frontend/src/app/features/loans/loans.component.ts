@@ -33,9 +33,9 @@ import { GoldLoan, Customer, Purity, InstallmentFrequency, PaymentMode } from '.
     @if (alerts(); as a) {
       <div class="soft-card glass alert-banner fade-in">
         <mat-icon class="text-gold">notifications_active</mat-icon>
-        <span><strong>{{ a.dueToday ?? 0 }}</strong> due today</span>
+        <span><strong>{{ (a.dueToday?.length) ?? 0 }}</strong> due today</span>
         <span class="sep">·</span>
-        <span><strong class="overdue">{{ a.overdue ?? 0 }}</strong> overdue</span>
+        <span><strong class="overdue">{{ (a.overdue?.length) ?? 0 }}</strong> overdue</span>
       </div>
     }
 
@@ -86,10 +86,12 @@ import { GoldLoan, Customer, Purity, InstallmentFrequency, PaymentMode } from '.
               @for (f of frequencies; track f) { <mat-option [value]="f">{{ f }}</mat-option> }
             </mat-select>
           </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Custom Interval (days)</mat-label>
-            <input matInput type="number" formControlName="customIntervalDays" />
-          </mat-form-field>
+          @if (form.controls.frequency.value === 'CUSTOM') {
+            <mat-form-field appearance="outline">
+              <mat-label>Custom Interval (days)</mat-label>
+              <input matInput type="number" formControlName="customIntervalDays" />
+            </mat-form-field>
+          }
         </div>
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Ornament Description</mat-label>
@@ -360,8 +362,11 @@ export class LoansComponent implements OnInit {
   load(): void {
     this.loading.set(true);
     this.svc.search(this.query(), this.page(), this.size()).subscribe({
-      next: (res) => { this.rows.set(res.content); this.total.set(res.totalElements); this.loading.set(false); },
-      error: () => this.loading.set(false),
+      next: (res) => {
+        if (!res.content.length && this.page() > 0) { this.page.set(this.page() - 1); this.load(); return; }
+        this.rows.set(res.content); this.total.set(res.totalElements); this.loading.set(false);
+      },
+      error: () => { this.loading.set(false); this.snack.open('Could not load loans. Check your connection.', 'Retry', { duration: 4000 }).onAction().subscribe(() => this.load()); },
     });
   }
 

@@ -84,7 +84,7 @@ interface NavItem { label: string; icon: string; route: string; roles?: string[]
     .active-link { background: linear-gradient(135deg, rgba(212,175,55,.18), rgba(212,175,55,.05)); border-radius: 12px; color: var(--gold-light); font-weight: 600; }
     .sidebar-footer { text-align: center; font-size: 11px; padding: 16px 0; }
     .content { background: transparent; }
-    .topbar { position: sticky; top: 8px; margin: 8px; border-radius: 16px; display: flex; gap: 6px; }
+    .topbar { position: sticky; top: 8px; margin: 8px; border-radius: 16px; display: flex; gap: 6px; z-index: 50; background: var(--surface-solid); }
     .topbar-title { font-weight: 600; margin-left: 6px; }
     .avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; margin-right: 6px; }
     .profile-btn { display: flex; align-items: center; }

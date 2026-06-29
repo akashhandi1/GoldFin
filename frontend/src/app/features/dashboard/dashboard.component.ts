@@ -26,6 +26,14 @@ interface Kpi { label: string; value: number; icon: string; color: string; money
       <mat-progress-bar mode="indeterminate"></mat-progress-bar>
     }
 
+    @if (loadError()) {
+      <div class="soft-card center">
+        <mat-icon class="text-gold">cloud_off</mat-icon>
+        <p>Couldn't load the dashboard. Please check your connection.</p>
+        <button mat-stroked-button (click)="reload()"><mat-icon>refresh</mat-icon> Retry</button>
+      </div>
+    }
+
     @if (data(); as d) {
       <!-- KPI cards -->
       <div class="kpi-grid">
@@ -141,9 +149,12 @@ export class DashboardComponent implements OnInit {
   private service = inject(DashboardService);
   today = new Date();
   loading = signal(true);
+  loadError = signal(false);
   data = signal<DashboardSummary | null>(null);
 
   kpis = signal<Kpi[]>([]);
+
+  reload(): void { this.loadError.set(false); this.loading.set(true); this.ngOnInit(); }
 
   ngOnInit(): void {
     this.service.summary().subscribe({
@@ -161,7 +172,7 @@ export class DashboardComponent implements OnInit {
         ]);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false),
+      error: () => { this.loading.set(false); this.loadError.set(true); },
     });
   }
 

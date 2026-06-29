@@ -173,8 +173,11 @@ export class CustomersComponent implements OnInit {
   load(): void {
     this.loading.set(true);
     this.svc.search(this.query(), this.page(), this.size()).subscribe({
-      next: (res) => { this.rows.set(res.content); this.total.set(res.totalElements); this.loading.set(false); },
-      error: () => { this.loading.set(false); },
+      next: (res) => {
+        if (!res.content.length && this.page() > 0) { this.page.set(this.page() - 1); this.load(); return; }
+        this.rows.set(res.content); this.total.set(res.totalElements); this.loading.set(false);
+      },
+      error: () => { this.loading.set(false); this.snack.open('Could not load customers. Check your connection.', 'Retry', { duration: 4000 }).onAction().subscribe(() => this.load()); },
     });
   }
 
@@ -201,12 +204,15 @@ export class CustomersComponent implements OnInit {
     if (this.form.invalid) return;
     this.saving.set(true);
     const v = this.form.getRawValue();
+    const existing = this.editing();
     const payload: Customer = {
+      // Preserve fields not exposed in this form (dateOfBirth, photoUrl, idProofUrl, …)
+      // so editing a customer never silently wipes them.
+      ...(existing ?? {}),
       name: v.name!, mobile: v.mobile!, alternateMobile: v.alternateMobile || undefined,
       email: v.email || undefined, address: v.address || undefined, aadhaar: v.aadhaar || undefined,
       pan: v.pan || undefined, notes: v.notes || undefined,
     };
-    const existing = this.editing();
     const req = existing && existing.id != null
       ? this.svc.update(existing.id, payload) : this.svc.create(payload);
     req.subscribe({

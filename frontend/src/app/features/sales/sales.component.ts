@@ -267,8 +267,11 @@ export class SalesComponent implements OnInit {
   load(): void {
     this.loading.set(true);
     this.svc.search(this.query(), this.page(), this.size()).subscribe({
-      next: (res) => { this.rows.set(res.content); this.total.set(res.totalElements); this.loading.set(false); },
-      error: () => this.loading.set(false),
+      next: (res) => {
+        if (!res.content.length && this.page() > 0) { this.page.set(this.page() - 1); this.load(); return; }
+        this.rows.set(res.content); this.total.set(res.totalElements); this.loading.set(false);
+      },
+      error: () => { this.loading.set(false); this.snack.open('Could not load sales. Check your connection.', 'Retry', { duration: 4000 }).onAction().subscribe(() => this.load()); },
     });
   }
 
