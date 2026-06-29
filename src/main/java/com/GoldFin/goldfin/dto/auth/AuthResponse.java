@@ -1,0 +1,9 @@
+package com.GoldFin.goldfin.dto.auth;
+
+public record AuthResponse(
+        String accessToken,
+        String refreshToken,
+        String tokenType,
+        long expiresInMs,
+        UserResponse user) {
+}
